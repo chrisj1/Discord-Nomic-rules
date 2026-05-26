@@ -148,6 +148,37 @@ def advance_turn_on_withdraw() -> bool:
     """If True, withdrawing your proposal still counts as taking your turn."""
     return False
 
+# #mutable
+def is_valid_patch(patch_text: str, description: str, proposer_id: str, players: list):
+    """Player-extensible patch validation, run *after* the engine's mandatory
+    safety / immutability / transmutation checks have already passed.
+
+    Use this to add gameplay-level constraints — size limits, banned topics,
+    description format requirements, per-player cooldowns, whatever you can
+    agree on. The engine checks are non-negotiable; this is on top.
+
+    Return values:
+        True      — accept the patch
+        a string  — reject the patch, with that string shown as the reason
+        anything else falsy — reject with a generic message
+
+    WARNING: if you make this function reject every proposal, the game is
+    stuck — even a proposal that fixes is_valid_patch will be rejected. The
+    only escape is editing rules.py directly on the bot's host. Test your
+    rules carefully before transmuting this to #immutable.
+
+    Examples a proposal could vote in:
+
+        # No patch over 100 lines:
+        if patch_text.count("\\n") > 100:
+            return "Patch too long — max 100 lines."
+
+        # Description must start with a category tag:
+        if not description.startswith(("[scoring]", "[turn]", "[meta]")):
+            return "Description must start with [scoring], [turn], or [meta]."
+    """
+    return True
+
 # ── Scoring (mutable) ─────────────────────────────────────────────────────────
 
 POINTS_PASSED = 10  # #mutable
