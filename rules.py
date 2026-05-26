@@ -62,7 +62,7 @@ def tally_vote(yes_count: int, no_count: int, players: list, is_transmutation: b
 # #mutable
 def compute_quorum(players: list) -> int:
     """Minimum total votes needed for a proposal to count."""
-    return max(2, (len(players) + 1) // 2)  # majority of roster, min 2
+    return max(1, (len(players) + 1) // 2)  # majority of roster, min 1
 
 # #mutable
 def compute_passing_threshold(players: list) -> float:
