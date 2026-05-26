@@ -92,17 +92,27 @@ def can_propose(proposer_id: str, current_turn_player_id, players: list) -> bool
     return proposer_id == current_turn_player_id
 
 # #mutable
-def can_vote(voter_id: str, proposer_id: str, players: list) -> bool:
-    """Whether this player is allowed to vote on a given proposal.
+def can_vote(voter_id: str, proposer_id: str, players: list) -> int:
+    """How much this player's vote counts on a given proposal.
 
-    The engine cannot prevent Discord users from clicking on the poll, but it
-    can filter votes at tally time. By default, the proposer cannot vote on
-    their own proposal, and only joined players count.
+    Return values:
+        0 (or False)  — excluded; no vote counted
+        1 (or True)   — one normal vote (the default for eligible voters)
+        N > 1         — weighted: this voter's click counts as N votes
+    The engine sums weights per answer to produce the final yes/no totals.
+
+    The engine cannot prevent Discord users from clicking the poll, but it
+    filters/weights votes at tally time using this function. By default the
+    proposer can't vote on their own proposal and only roster players count.
+
+    Example a proposal could vote in (random weight 1–5):
+        return 0 if voter_id == proposer_id or voter_id not in player_ids \\
+               else random.randint(1, 5)
     """
     player_ids = {p["discord_id"] for p in players}
-    if voter_id not in player_ids:
-        return False
-    return voter_id != proposer_id
+    if voter_id not in player_ids or voter_id == proposer_id:
+        return 0
+    return 1
 
 # ── Game lifecycle (mutable) ──────────────────────────────────────────────────
 
